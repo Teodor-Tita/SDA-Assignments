@@ -1,0 +1,108 @@
+Tema 1 SDA - Tița Teodor 312CA
+
+Am inceput mai intai sa scriu toate structurile de care am nevoie, de la cele de nod si liste dublu inlantuite circulare cu santinela la cele pe care le cerea cerinta, unit, incident, intervention si de asemenea system care era optionala, dar am zis sa o scriu si pe aceasta, deoarece mi se pare mai organizat codul, iar dupa aceea am adaugat si o structura pentru stiva ce imi va folosi la functiile dispatch_f si undo_last_dispatch_f.
+
+Am continuat cu o functie de creare a unei liste dublu inlantuite circulara, apoi cu functiile dll_add_nth_node si dll_remove_nth_node, iar mai pe la final am adăugat si funcția de free la liste, dll_free. Aceste funcții au fost preluate din laboratorul cu liste, iar mai apoi adaptate pe cerinta temei, unde trebuia sa le modific pentru 
+a folosi si santinela.
+
+Apoi m-am apucat de cerințele propriu-zise ale temei, unde am implementat următoarele functii:
+
+struct unit* create_list_teams(int *value)
+
+Aceasta functie se ocupa de deschiderea fișierului de unde citesc numărul de echipaje (units), de stocarea acestui numar de echipaje si in main in variabila “m” si citirea id-ului si tipului echipajului, unde, de asemenea atribui si o disponibilitate in funcție de id.
+
+struct system* entire_system()
+
+Cu ajutorul acestei functii am realizat toate listele de care aveam nevoie in problema, de la cozile de prioritate si de așteptare la cele de incidente, interventii, si chiar si santinela pe care la urma o adaug in lista de incidente cu dll_add_nth_node.
+
+void add_one_incident(struct system* syst, FILE *file)
+
+Aceasta functie se ocupa de ADD_INCIDENT. Incep cu un nou incident alocat dinamic, iar dupa aceea cu citirea din fisierul de intrare. Creez după aceea o variabila alocata static pentru a reusi sa-mi scot spațiul rămas la inceputul lui fgets, desi din ce ma gandesc acum, o varianta mai usoara era sa folosesc fgetc(file); . Dupa aceea imi aloc memorie pentru pointerul description si copiez ce aveam fara acel spatiu si newline, unde apoi adaug pointerul la lista de incidente, iar apoi adaug pointerul in funcție de prioritate.
+
+void create_queue_for_available_units(struct system* syst, int *m)
+
+Tot ce fac aici e sa iau numarul total de echipaje prin *m si dupa aceea sa salvez pointeri in coada de disponibilitate, iar apoi in main o apelez pentru a popula coada.
+
+void dispatch_f(FILE *file_out, struct system* syst, struct stack* st_pnt)
+
+Aici verific mai intai marimea cozii de disponibilitate, apoi iau fiecare coada in funcție de prioritatea ei. Verific daca e goala sau nu si apoi extrag primul incident si primul echipaj din coada de disponibilitate, iar apoi o adaug la finalul listei de intervenții, de asemenea, incidentul se marchează ca fiind “intervened”, iar echipajul ca “unavailable”, practic pentru noi 0. Apoi aceasta interventie o salvez intr-o stiva.
+
+void undo_last_dispatch_f(FILE *file_out, struct stack* st_pnt, struct system* syst)
+
+Aceasta functie face fix opusul la ce face cea precedenta, extrag din stiva ce nu e “solved”, incidentul fiind marcat din nou “queued” si pus la inceputul cozii, iar echipajul cu “available” (1) si introdus la finalul cozii de disponibilitate, de asemenea si micsorez lista de interventii, iar apoi dau free.
+
+void solved_incident_f(FILE *file_out, struct system* syst, int id_inc)
+
+In aceasta funcție primesc un id (id_inc) al cărui incident devine “solved” si echipajul lui asociat devine “available” (1) si este introdus la finalul cozii de disponibilitate.
+
+void show_unit_f(FILE *file_out, int id_unit, struct system* syst, int m)
+
+Aici tot ce fac e sa afisez detalii despre un echipaj, id primit prin id_unit si in rest verific potrivirea prin id si apoi separ răspunsurile in doua prin disponibilitatea echipajului.
+
+void show_incident_f(FILE *file_out, struct system* syst, int id_inc)
+
+Fac cam același lucru ca la show_unit_f, doar ca de data aceasta cu un incident, doar ca de data asta raspunsul e un one-liner si verific bazat pe id-ul incidentelor.
+
+void show_interventions_f(FILE *file_out, struct system* syst)
+
+In aceasta functie imi afiseaza detalii despre toate interventiile, mesajul fiind tot un one-liner, iar in cazul in care nu sunt intervenții, apare mesajul “No intervention has been initiated”.
+
+In funcția main
+Am declarat sistemul, lista de echipe, stackul, fisierele de input si de output, am citit si din fișier, iar apoi am facut un while in care am verificat fiecare comanda din fișierul de intrare si am executat pentru ea ce era nevoie, apoi am eliberat pentru fiecare nod descrierea si data, deoarece au fost alocate mai sus, iar apoi liste cu acea funcție dll_free si apoi la sistem si stack, iar dupa inchiderea fisierelor. 
+
+teo@teo-ThinkPad-X1-Carbon-5th:~/Downloads/tema1-sda/Checker - Tema1$ ./checker.sh
+=========================================
+         -= TEMA 1 SDA 2026 =-
+=========================================
+
+test01.in: 8/8
+  Valgrind PASSED
+test02.in: 7/7
+  Valgrind PASSED
+test03.in: 10/10
+  Valgrind PASSED
+test04.in: 10/10
+  Valgrind PASSED
+test05.in: 5/5
+  Valgrind PASSED
+test06.in: 5/5
+  Valgrind PASSED
+test07.in: 5/5
+  Valgrind PASSED
+test08.in: 8/8
+  Valgrind PASSED
+test09.in: 7/7
+  Valgrind PASSED
+test10.in: 5/5
+  Valgrind PASSED
+test11.in: 5/5
+  Valgrind PASSED
+test12.in: 10/10
+  Valgrind PASSED
+test13.in: 2/2
+  Valgrind PASSED
+test14.in: 1/1
+  Valgrind PASSED
+test15.in: 1/1
+  Valgrind PASSED
+test16.in: 1/1
+  Valgrind PASSED
+test17.in: 1/1
+  Valgrind PASSED
+test18.in: 2/2
+  Valgrind PASSED
+test19.in: 1/1
+  Valgrind PASSED
+test20.in: 1/1
+  Valgrind PASSED
+
+-----------------------------------------
+  Total teste:  95/95
+  Valgrind:     20/20
+  README: 5/5
+-----------------------------------------
+  Total tema:   120/120
+=========================================
+  Felicitari! Punctaj maxim!
+=========================================
+
